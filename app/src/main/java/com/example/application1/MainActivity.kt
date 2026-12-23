@@ -1,71 +1,79 @@
 package com.example.application1
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.application1.ui.ArtViewModel
 
 class MainActivity : ComponentActivity() {
-
-    private val TAG = "Lifecycle"
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d(TAG, "onCreate called")
-
         setContent {
             MaterialTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(text = "Activity Lifecycle Demo")
-                    }
+                    ArtSpaceScreen()
                 }
             }
         }
     }
+}
 
-    override fun onStart() {
-        super.onStart()
-        Log.d(TAG, "onStart called")
-    }
+@Composable
+fun ArtSpaceScreen(viewModel: ArtViewModel = viewModel()) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    override fun onResume() {
-        super.onResume()
-        Log.d(TAG, "onResume called")
-    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Image(
+            painter = painterResource(id = uiState.currentImageResource),
+            contentDescription = "Artwork ${uiState.currentIndex}",
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(16.dp)
+        )
 
-    override fun onPause() {
-        super.onPause()
-        Log.d(TAG, "onPause called")
-    }
+        Text(
+            text = "Artwork ${uiState.currentIndex} of ${uiState.totalImages}",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
 
-    override fun onStop() {
-        super.onStop()
-        Log.d(TAG, "onStop called")
-    }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            Button(
+                onClick = { viewModel.previousImage() },
+                modifier = Modifier.weight(1f).padding(end = 8.dp)
+            ) {
+                Text("Previous")
+            }
 
-    override fun onRestart() {
-        super.onRestart()
-        Log.d(TAG, "onRestart called")
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.d(TAG, "onDestroy called")
+            Button(
+                onClick = { viewModel.nextImage() },
+                modifier = Modifier.weight(1f).padding(start = 8.dp)
+            ) {
+                Text("Next")
+            }
+        }
     }
 }
